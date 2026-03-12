@@ -1,0 +1,184 @@
+# =====================================================
+# ICT SERVICE REQUEST SYSTEM - HOSTINGER CONFIGURATION
+# ASC-Luna Campus
+# =====================================================
+
+# Enable Rewrite Engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+    
+    # Force HTTPS (uncomment after SSL is configured)
+    # RewriteCond %{HTTPS} off
+    # RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    
+    # Remove www (optional)
+    # RewriteCond %{HTTP_HOST} ^www\.(.*)$ [NC]
+    # RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+    
+    # Redirect to index.php if file/directory doesn't exist
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# =====================================================
+# SECURITY SETTINGS
+# =====================================================
+
+# Disable directory browsing
+Options -Indexes
+
+# Disable server signature
+ServerSignature Off
+
+# Protect sensitive files
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect database and config files
+<FilesMatch "(database.*\.sql|config\.php|\.env)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Protect documentation files (optional - remove if you want them accessible)
+<FilesMatch "\.(md|txt|log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# =====================================================
+# PHP SETTINGS
+# =====================================================
+
+<IfModule mod_php7.c>
+    # File upload limits
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+    
+    # Memory limit
+    php_value memory_limit 256M
+    
+    # Error handling (DISABLE display_errors in production!)
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value error_log /home/yourusername/public_html/error_log
+    
+    # Session settings
+    php_value session.cookie_lifetime 0
+    php_flag session.cookie_httponly On
+    php_flag session.cookie_secure On
+    php_value session.gc_maxlifetime 7200
+    
+    # Timezone (Philippines)
+    php_value date.timezone "Asia/Manila"
+</IfModule>
+
+# For PHP 8.x
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+    php_value memory_limit 256M
+    php_flag display_errors Off
+    php_flag log_errors On
+    php_value error_log /home/yourusername/public_html/error_log
+    php_value session.cookie_lifetime 0
+    php_flag session.cookie_httponly On
+    php_flag session.cookie_secure On
+    php_value session.gc_maxlifetime 7200
+    php_value date.timezone "Asia/Manila"
+</IfModule>
+
+# =====================================================
+# PERFORMANCE & CACHING
+# =====================================================
+
+# Enable GZIP compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
+</IfModule>
+
+# Browser caching
+<IfModule mod_expires.c>
+    ExpiresActive On
+    
+    # Images
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType image/x-icon "access plus 1 year"
+    
+    # CSS and JavaScript
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/javascript "access plus 1 month"
+    
+    # Fonts
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+    
+    # HTML and XML
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/xml "access plus 0 seconds"
+    ExpiresByType text/xml "access plus 0 seconds"
+</IfModule>
+
+# =====================================================
+# SECURITY HEADERS
+# =====================================================
+
+<IfModule mod_headers.c>
+    # XSS Protection
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Prevent clickjacking
+    Header set X-Frame-Options "SAMEORIGIN"
+    
+    # Prevent MIME type sniffing
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Referrer Policy
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    
+    # Remove PHP version
+    Header unset X-Powered-By
+    
+    # Content Security Policy (adjust as needed)
+    # Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: https:;"
+</IfModule>
+
+# =====================================================
+# ERROR PAGES (Create these files in your root)
+# =====================================================
+
+ErrorDocument 404 /404.php
+ErrorDocument 403 /unauthorized.php
+ErrorDocument 500 /error.php
+
+# =====================================================
+# ADDITIONAL SECURITY
+# =====================================================
+
+# Disable PHP execution in uploads directory (if you add one)
+# <Directory "uploads">
+#     php_flag engine off
+# </Directory>
+
+# Limit request methods
+<LimitExcept GET POST>
+    Order deny,allow
+    Deny from all
+</LimitExcept>
+
+# =====================================================
+# END OF CONFIGURATION
+# ===================================================== 
